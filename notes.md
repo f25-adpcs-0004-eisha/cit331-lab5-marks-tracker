@@ -27,3 +27,28 @@ In `broken`, `read` is an arrow function which does not have its own `this` bind
 3. `??` is better when `0` or `""` are valid values (such as 0 marks), because `||` treats them as falsy while `??` only checks for `null` or `undefined`.
 4. `SyntaxError`
 5. `JSON.stringify()` converts JavaScript objects/arrays into a JSON string to save in `localStorage`, and `JSON.parse()` turns that text back into objects/arrays when loading
+## Sorting
+
+Sorting `records` directly without spreading (`[...records]`) mutates the original state array in place, causing view changes to permanently alter the underlying data order.
+## Validation
+
+Regex anchors (`^` and `$`) ensure the entire input string matches the pattern from start to finish rather than allowing invalid extra characters before or after a valid substring (such as `123CIT331`).
+## Storage and security
+
+1. `loadRecords()` filters stored items using `isValidRecord()`, which rejected the malicious `<img ...>` course name because it failed `/^[A-Z]{3,4}\d{3}$/`.
+2. Validating data on load (`isValidRecord`) prevents corrupted/malicious data from entering state, and using `textContent` instead of `innerHTML` ensures strings are rendered as plain text rather than executable HTML (preventing XSS).
+3. Client-side validation can always be bypassed using DevTools or direct HTTP requests, so a real backend server must always re-validate incoming data.
+## Bug log (Task 7)
+
+| # | Symptom (what I saw) | Cause | Fix |
+|---|----------------------|-------|-----|
+| 1 | `double(4)` returned `undefined` | Arrow function used `{}` without `return` | Removed `{}` for implicit return: `(n) => n * 2` |
+| 2 | `sortNumbers` returned `[1,10,100,9]` | Default `.sort()` sorts alphabetically as text | Added numeric compare function `.sort((a, b) => a - b)` |
+| 3 | `isPass(50)` returned `false` | Used `>` instead of `>=` | Changed to `percentage >= 50` |
+| 4 | `total([1,2,3])` returned `null` | Loop used `<=`, reading `undefined` past end | Changed `i <= numbers.length` to `i < numbers.length` |
+| 5 | `average([])` crashed with TypeError | `reduce` had no initial value on empty array | Returned `0` for empty array and added `0` initial value |
+| 6 | `removeId` kept all items | Used assignment `=` instead of `!==` | Changed to `item.id !== id` |
+| 7 | `cheapNames` returned `undefined` | `.forEach()` returns `undefined` | Replaced `.forEach()` with `.map(i => i.name)` |
+| 8 | `withMarks` changed original object | `const copy = record` copied the reference | Used spread `{ ...record, obtained: marks }` |
+| 9 | `parseOrEmpty("not json")` threw SyntaxError | `JSON.parse` throws on invalid JSON | Wrapped in `try/catch` returning `[]` |
+| 10 | `isCourseCode("CIT3315")` returned `true` | Regex missed `^` and `$` anchors | Added anchors: `/^[A-Z]{3}\d{3}$/` |
